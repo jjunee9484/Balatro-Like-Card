@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>발라트로 카드</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="tilt-container" id="tilt">
+        <div class="float-container">
+            <div class="bounce-container" id="bounce">
+                <div class="card" id="cardVisual">
+                    
+                    <div class="texture-noise"></div>
+                    <div class="polychrome-layer" id="poly"></div>
+                    <div class="glare-layer" id="glare"></div>
+
+                    <div class="card-inner">
+                        <div class="header-banner" id="cardName" contenteditable="false">발라트로</div>
+                        <div class="art-container" id="artContainer">
+                            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4NCiAgPHJlY3QgeD0iMzAiIHk9IjIwIiB3aWR0aD0iMjUiIGhlaWdodD0iMjUiIGZpbGw9IiNmZmYiLz4NCiAgPHJlY3QgeD0iNjAiIHk9IjQwIiB3aWR0aD0iMjUiIGhlaWdodD0iMjUiIGZpbGw9IiNmZjUyNDIiLz4NCiAgPHJlY3QgeD0iMTUiIHk9IjU1IiB3aWR0aD0iMjUiIGhlaWdodD0iMjUiIGZpbGw9IiMyYjhhYTgiLz4NCjwvc3ZnPg==" 
+                                 alt="Custom Card Art" class="card-artwork" id="cardArtwork">
+                            <div class="edit-image-overlay" id="imageEditOverlay">
+                                <span>🖼️</span> 이미지 변경하기
+                                <input type="file" id="imageUpload" accept="image/*">
+                            </div>
+                        </div>
+                        <div class="badge-x" id="cardBadge" contenteditable="false">X3</div>
+                        <div class="desc-box" id="cardDesc" contenteditable="false">
+                            업데이트가 <span style="color:var(--joker-red)">시급</span> 
+                            <br> 하다.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="game-btn btn-open" onclick="openPack()">✨ 폴리크롬</button>
+        <button class="game-btn btn-edit" id="editButton" onclick="toggleEditMode()">✏️ 카드 수정</button>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

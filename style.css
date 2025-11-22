@@ -1,0 +1,216 @@
+/* --- 1. Core Aesthetics (Balatro Vibe) --- */
+:root {
+    --bg-dark: #1a1c2c;
+    --card-ratio: 0.714;
+    --card-h: 380px;
+    --card-w: calc(var(--card-h) * var(--card-ratio));
+    --radius: 14px;
+    --joker-red: #ff5242;
+    --joker-blue: #2b8aa8;
+    --pixel-border: 5px;
+    --edit-highlight: #ffdd00;
+}
+
+body {
+    margin: 0; width: 100vw; height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background-color: #111;
+    background-image: radial-gradient(circle at 50% 50%, #2a2d3e 0%, #050505 120%);
+    font-family: 'VT323', 'Noto Sans KR', monospace;
+    overflow: hidden;
+    perspective: 1200px;
+}
+
+/* CRT Scanline Overlay & Flickering */
+body::after {
+    content: " ";
+    display: block; position: absolute; inset: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), 
+                linear-gradient(90deg, rgba(255,0,0,0.06), rgba(0,255,0,0.02), rgba(0,0,255,0.06));
+    background-size: 100% 3px, 3px 100%;
+    pointer-events: none; z-index: 999;
+    animation: flicker-anim 5s linear infinite; /* 미세한 깜빡임 추가 */
+}
+
+@keyframes flicker-anim {
+    0% { opacity: 1; }
+    5% { opacity: 0.95; }
+    10% { opacity: 1; }
+    15% { opacity: 0.98; }
+    20% { opacity: 1; }
+    100% { opacity: 1; }
+}
+
+/* --- 2. Physics Containers --- */
+
+.tilt-container {
+    width: var(--card-w); height: var(--card-h);
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.3s ease-out; /* Edit 전환 시 부드러운 복귀 */
+}
+.is-editing .tilt-container { cursor: text; }
+
+.float-container {
+    width: 100%; height: 100%;
+    animation: idleFloat 4s ease-in-out infinite;
+    transform-style: preserve-3d;
+}
+@keyframes idleFloat {
+    0%, 100% { transform: translateY(0) rotateZ(0deg); }
+    50% { transform: translateY(-8px) rotateZ(0.5deg); }
+}
+
+.bounce-container {
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+}
+
+@keyframes jelly-squish {
+    0% { transform: scale3d(1, 1, 1); }
+    25% { transform: scale3d(1.075, 0.9, 1); }
+    30% { transform: scale3d(1.15, 0.85, 1); } /* 납작 */
+    35% { transform: scale3d(1, 1, 1); }
+    40% { transform: scale3d(0.9, 1.1, 1); } /* 홀쭉 */
+    50% { transform: scale3d(1.05, 0.95, 1); }
+    65% { transform: scale3d(0.98, 1.02, 1); }
+    100% { transform: scale3d(1, 1, 1); }
+}
+.is-bouncing { animation: jelly-squish 0.25s cubic-bezier(0.25, 1.7, 0.35, 0.8); }
+
+/* --- 3. Card Visuals & Animations --- */
+.card {
+    width: 100%; height: 100%;
+    background: #e2e2e2;
+    border-radius: var(--radius);
+    position: relative;
+    box-shadow: 
+        0 0 0 var(--pixel-border) #333,
+        20px 30px 50px rgba(0,0,0,0.6),
+        inset 0 0 0 2px rgba(255,255,255,0.3);
+    transform-style: preserve-3d;
+    overflow: hidden;
+}
+
+.is-revealing .card {
+    animation: revealFlip 0.7s cubic-bezier(0.7, -0.4, 0.4, 1.4) forwards;
+}
+@keyframes revealFlip {
+    0% { transform: rotateY(0); filter: brightness(1); }
+    40% { transform: scale(0.1) rotateY(180deg); filter: brightness(4) contrast(2); }
+    100% { transform: scale(1) rotateY(360deg); filter: brightness(1); }
+}
+
+/* --- 4. Inner Art & Edit Mode --- */
+
+.texture-noise {
+    position: absolute; inset: 0; opacity: 0.08; pointer-events: none; z-index: 1;
+    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnPjxmaWx0ZXIgaWQ9J24nPjxmZVR1cmJ1bGVuY2UgdHlwZT0nZnJhY3RhbE5vaXNlJyBiYXNlRnJlcXVlbmN5PScwLjgnIG51bW9jdGF2ZXM9JzEnIHN0aXRjaFRpbGVzPSdub3N0aXRjaCcLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjbiknIG9wYWNpdHk9JzAuNScvPjwvc3ZnPg==');
+}
+
+.card-inner {
+    position: absolute; inset: 7px;
+    background: #f8f8f8; border: 3px solid #333; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center;
+    z-index: 2; pointer-events: none;
+}
+.is-editing .card-inner { pointer-events: auto; }
+
+.header-banner {
+    background: var(--joker-red); color: white; width: 100%;
+    text-align: center; font-size: 36px; padding: 4px 0;
+    border-bottom: 3px solid #333; text-shadow: 3px 3px 0 #111;
+    letter-spacing: 1px; user-select: text;
+}
+
+.art-container { flex: 1; display: flex; justify-content: center; align-items: center; width: 100%; position: relative; overflow: hidden; }
+
+.card-artwork {
+    width: 100%; height: 100%; object-fit: contain;
+    image-rendering: pixelated; /* 최종 픽셀 렌더링 적용 */
+    filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.2));
+    /* 기본 이미지 (투명한 픽셀 아트 SVG) */
+}
+
+.edit-image-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    font-size: 24px; color: #fff; cursor: pointer;
+    opacity: 0; transition: opacity 0.2s; pointer-events: none;
+    text-align: center; line-height: 1.5;
+}
+.is-editing .edit-image-overlay { opacity: 0.9; pointer-events: auto; }
+.edit-image-overlay:hover { opacity: 1; }
+.edit-image-overlay span { font-size: 40px; }
+
+#imageUpload { display: none; }
+
+.badge-x {
+    position: absolute; top: 40px; right: 10px;
+    background: #ffb02e; color: #111;
+    border: 3px solid #111; padding: 6px 8px;
+    transform: rotate(12deg); font-size: 24px; font-weight: bold;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.2); z-index: 5; user-select: text;
+}
+
+.desc-box {
+    width: 92%; background: #e6e6e6; border: 3px solid #333;
+    margin-bottom: 10px; padding: 10px; text-align: center;
+    font-size: 22px; line-height: 1.1; color: #222;
+    box-shadow: inset 3px 3px 0 rgba(0,0,0,0.05); user-select: text;
+}
+
+/* [Edit Mode Specific Styles] */
+[contenteditable="true"] {
+    outline: none;
+    cursor: text;
+    border: 1px dashed var(--edit-highlight);
+    padding: 2px 5px;
+    margin: -2px -5px;
+}
+[contenteditable="true"]:hover { border-color: #fff; }
+
+
+/* --- 5. Special Effects (Holo & Glare) --- */
+
+.polychrome-layer {
+    position: absolute; inset: 0; border-radius: var(--radius); z-index: 10;
+    background: linear-gradient(125deg, transparent 35%, rgba(255, 0, 0, 1) 40%, rgba(255, 255, 0, 1) 45%, rgba(0, 255, 0, 1) 50%, rgba(0, 255, 255, 1) 55%, rgba(0, 0, 255, 1) 60%, rgba(255, 0, 255, 1) 65%, transparent 70%);
+    background-size: 300% 300%;
+    mix-blend-mode: color-dodge;
+    opacity: 0; pointer-events: none;
+}
+
+.is-polychrome .polychrome-layer {
+    opacity: 0.8;
+    animation: holoMove 2.5s linear infinite;
+}
+@keyframes holoMove { 0% {background-position: 0% 50%;} 100% {background-position: 100% 50%;} }
+
+.glare-layer {
+    position: absolute; inset: 0; border-radius: var(--radius); z-index: 20;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.8) 0%, transparent 55%);
+    mix-blend-mode: soft-light; opacity: 0; pointer-events: none;
+}
+
+/* --- UI Buttons --- */
+.controls { margin-top: 50px; display: flex; gap: 20px; }
+.game-btn {
+    font-family: 'VT323', 'Noto Sans KR', monospace;
+    font-size: 26px;
+    padding: 12px 30px; background: #333; color: #fff;
+    border: 3px solid #fff; cursor: pointer;
+    box-shadow: 6px 6px 0 #111; transition: 0.1s;
+    text-transform: uppercase;
+}
+.game-btn:hover { background: #444; transform: translateY(-2px); box-shadow: 6px 8px 0 #111; }
+.game-btn:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 #111; }
+
+.btn-open { background: var(--joker-blue); border-color: #fff; }
+.btn-open:hover { background: #3ab0d4; }
+
+.btn-edit { background: #9932cc; border-color: #fff; }
+.btn-edit:hover { background: #b057e0; }
+.btn-apply { background: #008000; border-color: #fff; }
+.btn-apply:hover { background: #22a022; }
